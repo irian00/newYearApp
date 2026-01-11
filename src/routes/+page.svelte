@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, tick } from 'svelte';
+	import type { PageData } from './$types';
 
 	type Phase = 'input' | 'playing' | 'result';
 	type HazardType = 'wind' | 'snow' | 'dark' | 'none';
@@ -20,7 +21,10 @@
 	// 自動移動の基本間隔（ms）
 	const MOVE_INTERVAL_MS = 520;
 
+	export let data: PageData;
+
 	let goal = '';
+	let newGoalContent = '';
 	let phase: Phase = 'input';
 
 	let timeLeft = GAME_SECONDS;
@@ -337,6 +341,52 @@
 			</div>
 		</div>
 	{/if}
+
+	{#if phase !== 'playing'}
+		<div class="card dbCard">
+			<h2>応援ゴール管理</h2>
+			<form method="POST" action="?/create" class="dbForm">
+				<input
+					class="dbInput"
+					type="text"
+					name="content"
+					placeholder="新しい目標を追加"
+					bind:value={newGoalContent}
+				/>
+				<button class="primary" type="submit">追加</button>
+			</form>
+
+			{#if data.goals.length === 0}
+				<p class="hint">まだデータがありません。</p>
+			{:else}
+				<ul class="goalList">
+					{#each data.goals as item}
+						<li class="goalItem">
+							<form method="POST" action="?/rename" class="inlineForm">
+								<input type="hidden" name="id" value={item.id} />
+								<input class="dbInput" type="text" name="content" value={item.content} />
+								<button class="ghost" type="submit">更新</button>
+							</form>
+
+							<div class="goalMeta">
+								<span>応援: {item.cheers}</span>
+								<div class="goalActions">
+									<form method="POST" action="?/cheer">
+										<input type="hidden" name="id" value={item.id} />
+										<button class="primary small" type="submit">+1</button>
+									</form>
+									<form method="POST" action="?/delete">
+										<input type="hidden" name="id" value={item.id} />
+										<button class="ghost small" type="submit">削除</button>
+									</form>
+								</div>
+							</div>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -586,5 +636,62 @@ button {
 @keyframes zoom {
 	from { transform: scale(0.25); opacity: 0; }
 	to { transform: scale(1); opacity: 1; }
+}
+
+.dbCard {
+	margin: 18px auto 40px;
+	top: auto;
+}
+
+.dbForm {
+	display: grid;
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.dbInput {
+	background: rgba(255,255,255,0.95);
+	color: #111;
+}
+
+.goalList {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	gap: 12px;
+}
+
+.goalItem {
+	display: grid;
+	gap: 8px;
+	padding: 12px;
+	border-radius: 12px;
+	background: rgba(255,255,255,0.08);
+	border: 1px solid rgba(255,255,255,0.18);
+}
+
+.inlineForm {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+}
+
+.goalMeta {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-weight: 700;
+}
+
+.goalActions {
+	display: flex;
+	gap: 8px;
+}
+
+.small {
+	padding: 8px 12px;
+	font-size: 0.9rem;
 }
 </style>
