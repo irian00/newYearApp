@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, tick } from 'svelte';
+	import { browser } from '$app/environment';
 	import type { PageData } from './$types';
 
 	type Phase = 'input' | 'playing' | 'result';
@@ -63,6 +64,7 @@
 	}
 
 	function placeButtonRandom() {
+		if (!browser) return;
 		// viewport を基準にランダム配置（はみ出し防止）
 		const vw = window.innerWidth;
 		const vh = window.innerHeight;
@@ -158,10 +160,11 @@
 			if (Math.random() < p) placeButtonRandom();
 		}, MOVE_INTERVAL_MS);
 
-		window.addEventListener('resize', handleResize);
+		if (browser) window.addEventListener('resize', handleResize);
 	}
 
 	function handleResize() {
+		if (!browser) return;
 		// 画面サイズ変更時にボタンがはみ出さないよう補正
 		const vw = window.innerWidth;
 		const vh = window.innerHeight;
@@ -202,7 +205,7 @@
 		if (phase !== 'playing') return;
 
 		cleanupTimers();
-		window.removeEventListener('resize', handleResize);
+		if (browser) window.removeEventListener('resize', handleResize);
 
 		bestScore = Math.max(bestScore, score);
 		phase = 'result';
@@ -213,7 +216,7 @@
 
 	function reset() {
 		cleanupTimers();
-		window.removeEventListener('resize', handleResize);
+		if (browser) window.removeEventListener('resize', handleResize);
 
 		cheering = false;
 		phase = 'input';
@@ -241,7 +244,7 @@
 
 	onDestroy(() => {
 		cleanupTimers();
-		window.removeEventListener('resize', handleResize);
+		if (browser) window.removeEventListener('resize', handleResize);
 	});
 </script>
 
