@@ -16,14 +16,24 @@ npx sv create my-app
 
 ## Developing
 
+### Setup
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm prisma db push
+```
+
 Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
 
 ```sh
-npm run dev
+pnpm dev
 
 # or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm dev -- --open
 ```
+
+The app will be available at http://localhost:5173 (or the next available port).
 
 ## Building
 
