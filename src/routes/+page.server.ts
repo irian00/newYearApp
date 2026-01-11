@@ -40,10 +40,14 @@ export const actions: Actions = {
 			return fail(400, { message: 'Invalid data.' });
 		}
 
-		await prisma.goal.update({
+		const result = await prisma.goal.updateMany({
 			where: { id },
 			data: { content: content.trim() }
 		});
+
+		if (result.count === 0) {
+			return fail(404, { message: 'Goal not found.' });
+		}
 	},
 	cheer: async ({ request }) => {
 		const data = await request.formData();
@@ -53,12 +57,16 @@ export const actions: Actions = {
 			return fail(400, { message: 'Invalid goal.' });
 		}
 
-		await prisma.goal.update({
+		const result = await prisma.goal.updateMany({
 			where: { id },
 			data: {
 				cheers: { increment: 1 }
 			}
 		});
+
+		if (result.count === 0) {
+			return fail(404, { message: 'Goal not found.' });
+		}
 	},
 	delete: async ({ request }) => {
 		const data = await request.formData();
@@ -68,8 +76,12 @@ export const actions: Actions = {
 			return fail(400, { message: 'Invalid goal.' });
 		}
 
-		await prisma.goal.delete({
+		const result = await prisma.goal.deleteMany({
 			where: { id }
 		});
+
+		if (result.count === 0) {
+			return fail(404, { message: 'Goal not found.' });
+		}
 	}
 };
