@@ -1,17 +1,10 @@
-import type { PrismaClient as PrismaClientType } from '@prisma/client';
-import * as prismaPkg from '@prisma/client';
+import { dev } from '$app/environment';
+import { PrismaClient } from '@prisma/client';
 
-const PrismaClient =
-	prismaPkg.PrismaClient ?? (prismaPkg.default as { PrismaClient?: typeof prismaPkg.PrismaClient })?.PrismaClient;
-
-if (!PrismaClient) {
-	throw new Error('PrismaClient export not found in @prisma/client.');
-}
-
-const globalForPrisma = globalThis as { prisma?: PrismaClientType };
+const globalForPrisma = globalThis as { prisma?: PrismaClient };
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 
-if (process.env.NODE_ENV !== 'production') {
+if (dev) {
 	globalForPrisma.prisma = prisma;
 }
